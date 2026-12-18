@@ -1,0 +1,24 @@
+{
+  "name": "api-auth-catatan",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "API CRUD catatan dengan autentikasi (bcrypt + JWT) dan dua peran (admin, pengguna).",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed:admin": "node scripts/seed-admin.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "dotenv": "^17.2.0",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.0.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

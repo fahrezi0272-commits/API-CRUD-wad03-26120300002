@@ -1,0 +1,139 @@
+### Koleksi permintaan untuk ekstensi "REST Client" (VS Code). Klik "Send Request" di atas tiap blok.
+### Urutan: jalankan dari atas ke bawah. Admin dibuat dulu dengan: npm run seed:admin
+### Ubah ADMIN_EMAIL/ADMIN_PASSWORD di bawah agar sama dengan isi .env milikmu (jangan commit sandi asli).
+
+@host = http://localhost:3000
+@emailUser = budi@example.com
+@passUser = KataSandiKuat123
+@emailAdmin = adminbenar@example.com
+@passAdmin = KataSandiKuat123
+
+### 1. Daftar pengguna baru -> 201
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{ "email": "{{emailUser}}", "password": "{{passUser}}" }
+
+### 2. Daftar lagi dengan email sama -> 409
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{ "email": "{{emailUser}}", "password": "{{passUser}}" }
+
+### 3. Daftar dengan password pendek -> 400
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{ "email": "lain@example.com", "password": "pendek" }
+
+### 4. Daftar sambil mencoba menjadi admin -> 201, tetapi role tetap "pengguna"
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{ "email": "nakal@example.com", "password": "KataSandiKuat123", "role": "admin" }
+
+### 5. Masuk sebagai pengguna -> 200 + access_token
+# @name loginUser
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{ "email": "{{emailUser}}", "password": "{{passUser}}" }
+
+###
+@tokenUser = {{loginUser.response.body.$.access_token}}
+
+### 6. Masuk dengan password salah -> 401 "Email atau password salah."
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{ "email": "{{emailUser}}", "password": "SalahSalah123" }
+
+### 7. Masuk dengan email tak terdaftar -> 401 dengan pesan YANG SAMA
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{ "email": "tidakada@example.com", "password": "SalahSalah123" }
+
+### 8. Akses tanpa token -> 401
+GET {{host}}/catatan
+
+### 9. Akses dengan token asal-asalan -> 401
+GET {{host}}/catatan
+Authorization: Bearer token.palsu.sekali
+
+### 10. Buat catatan -> 201
+# @name buatCatatan
+POST {{host}}/catatan
+Authorization: Bearer {{tokenUser}}
+Content-Type: application/json
+
+{ "judul": "Belanja", "isi": "susu, telur" }
+
+###
+@idCatatan = {{buatCatatan.response.body.$.id}}
+
+### 11. Daftar catatan milik sendiri -> 200
+GET {{host}}/catatan
+Authorization: Bearer {{tokenUser}}
+
+### 12. Lihat satu catatan -> 200
+GET {{host}}/catatan/{{idCatatan}}
+Authorization: Bearer {{tokenUser}}
+
+### 13. Ubah catatan -> 200
+PUT {{host}}/catatan/{{idCatatan}}
+Authorization: Bearer {{tokenUser}}
+Content-Type: application/json
+
+{ "judul": "Belanja bulanan", "isi": "susu, telur, roti" }
+
+### 14. Judul kosong -> 400
+POST {{host}}/catatan
+Authorization: Bearer {{tokenUser}}
+Content-Type: application/json
+
+{ "judul": "   " }
+
+### 15. Pengguna biasa membuka endpoint admin -> 403
+GET {{host}}/admin/users
+Authorization: Bearer {{tokenUser}}
+
+### 16. Masuk sebagai admin -> 200
+# @name loginAdmin
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{ "email": "{{emailAdmin}}", "password": "{{passAdmin}}" }
+
+###
+@tokenAdmin = {{loginAdmin.response.body.$.access_token}}
+
+### 17. Admin membuka endpoint admin -> 200 (tanpa password_hash)
+GET {{host}}/admin/users
+Authorization: Bearer {{tokenAdmin}}
+
+### 18. Admin mencoba membaca catatan milik pengguna -> 403 (catatan hanya untuk pemiliknya)
+GET {{host}}/catatan/{{idCatatan}}
+Authorization: Bearer {{tokenAdmin}}
+
+### 19. Hapus catatan -> 204
+DELETE {{host}}/catatan/{{idCatatan}}
+Authorization: Bearer {{tokenUser}}
+
+### 20. Lihat catatan yang sudah dihapus -> 404
+GET {{host}}/catatan/{{idCatatan}}
+Authorization: Bearer {{tokenUser}}
+
+### 21. Keluar (logout) -> 204
+POST {{host}}/auth/logout
+Authorization: Bearer {{tokenUser}}
+
+### 22. Pakai token yang sama setelah logout -> 401
+GET {{host}}/catatan
+Authorization: Bearer {{tokenUser}}
+
+### 23. Body bukan JSON -> 400 (tanpa membocorkan detail galat)
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{ "email": "rusak
