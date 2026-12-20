@@ -19,7 +19,6 @@ Isi `.env`:
 - `JWT_SECRET`: buat dengan `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
   Server menolak berjalan bila kosong atau kurang dari 32 karakter.
 - `ADMIN_EMAIL` dan `ADMIN_PASSWORD`: hanya untuk `npm run seed:admin`. Hapus `ADMIN_PASSWORD` setelahnya.
-- **Jangan commit `.env`** (sudah ada di `.gitignore`), dan jangan menempelkannya ke PDF atau tangkapan layar.
 
 ## Endpoint
 | Metode | Alamat | Akses | Hasil sukses |
@@ -45,7 +44,7 @@ Peran `admin` hanya bisa dibuat lewat `npm run seed:admin`, bukan lewat `/auth/r
 | 413 | Body lebih dari 10 KB |
 | 429 | Terlalu banyak percobaan daftar/masuk |
 
-## Daftar periksa dosen dan letaknya di kode
+## Daftar periksa dan letaknya di kode
 | Butir | Di mana |
 |---|---|
 | Kata sandi di-hash | `src/security.js` (`bcrypt.hash`, biaya 12), dipakai di `src/handlers.js` |
@@ -61,7 +60,7 @@ Peran `admin` hanya bisa dibuat lewat `npm run seed:admin`, bukan lewat `/auth/r
 - `requests.http`: 23 permintaan nyata untuk ekstensi REST Client di VS Code (atau salin ke
   Postman atau Thunder Client). Jalankan ini dan ambil tangkapan layar untuk bukti pengujian.
 
-## Keterbatasan yang saya ketahui (bahan analisis kelemahan, verifikasi sendiri)
+## Keterbatasan yang diketahui (bahan analisis kelemahan, verifikasi sendiri)
 | # | Kelemahan | Dampak | Perbaikan |
 |---|---|---|---|
 | 1 | `/auth/register` membalas 409 untuk email yang sudah ada | Penyerang bisa mengecek email mana yang terdaftar | Balasan seragam + verifikasi email |
