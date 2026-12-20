@@ -19,6 +19,13 @@ const config = loadConfig();
 const db = openDb(config.dbPath);
 const security = createSecurity(config);
 
+// Akun admin bisa diambil alih orang lain.
+const lama = db.prepare("SELECT role FROM users WHERE email = ?").get(email);
+if (lama && lama.role !== "admin") {
+  console.error("Email sudah dipakai akun pengguna biasa. Periksa atau hapus akun itu, atau pakai email lain.");
+  process.exit(1);
+}
+
 const hash = await security.hashPassword(password);
 db.prepare(
   `INSERT INTO users (email, password_hash, role) VALUES (?, ?, 'admin')

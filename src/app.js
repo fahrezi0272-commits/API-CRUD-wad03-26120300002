@@ -56,6 +56,9 @@ export function createApp({ db, config, security = createSecurity(config) }) {
     if (err?.type === "entity.too.large") {
       return res.status(413).json({ error: "Body permintaan terlalu besar." });
     }
+     if (err?.status >= 400 && err.status < 500) { //kesalahan klien dilaporkan sebagai kesalahan server.
+      return res.status(err.status).json({ error: "Permintaan tidak dapat diproses." });
+    }
     console.error("Galat tak terduga:", err);
     return res.status(500).json({ error: "Terjadi kesalahan pada server." });
   });

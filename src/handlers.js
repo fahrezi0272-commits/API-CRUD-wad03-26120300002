@@ -45,9 +45,9 @@ export function createAuthHandlers({ db, security }) {
 
     const pengguna = cariEmail.get(body.email.trim().toLowerCase());
     const cocok = await security.verifyPassword(body.password, pengguna?.password_hash);
-    if (!pengguna || !cocok) {
+    if (!pengguna || !cocok || Buffer.byteLength(body.password, "utf8") > 72) {
       return res.status(401).json({ error: "Email atau password salah." });
-    }
+    } //password yang salah bisa diterima.
 
     const { token, expiresIn } = security.signToken(pengguna.id);
     return res.status(200).json({
@@ -111,9 +111,14 @@ export function createCatatanHandlers({ db }) {
     return baris;
   }
 
-  return {
+// memunculkan catatan pengguna agar muncul di halaman berikutnya.
+   return {
     index(req, res) {
-      return res.json(daftar.all(req.user.id));
+      const page = Number(req.query?.page ?? 1);
+      if (!Number.isInteger(page) || page < 1 || page > 1000000) {
+        return res.status(400).json({ error: "page harus bilangan bulat positif." });
+      }
+      return res.json(daftar.all(req.user.id, 200, (page - 1) * 200));
     },
 
     create(req, res) {

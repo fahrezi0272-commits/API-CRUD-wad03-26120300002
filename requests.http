@@ -5,8 +5,8 @@
 @host = http://localhost:3000
 @emailUser = budi@example.com
 @passUser = KataSandiKuat123
-@emailAdmin = adminbenar@example.com
-@passAdmin = KataSandiKuat123
+@emailAdmin = KatanyaTahu62@yahoo.com
+@passAdmin = T4hu_Gepeng298
 
 ### 1. Daftar pengguna baru -> 201
 POST {{host}}/auth/register
